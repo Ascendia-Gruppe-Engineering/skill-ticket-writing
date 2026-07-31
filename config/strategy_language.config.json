@@ -1,0 +1,29 @@
+{
+  "_comment": "Tuning file for strategy_language_eval.py. Delete any key you don't need; all are optional. The script auto-loads this file if it sits in the working directory, or pass it with --config PATH. Every key here is set to the built-in default, so this file changes nothing until you edit it.",
+
+  "_thresholds_help": "A check FAILS (exit code 1) when a value exceeds its ceiling. Raise fk_grade_max for expert audiences (e.g. 16), lower it for general public (e.g. 10).",
+  "thresholds": {
+    "fk_grade_max": 14.0,
+    "long_sentence_pct_max": 15.0,
+    "passive_pct_max": 15.0,
+    "hype_per_1000_max": 1.0,
+    "filler_per_1000_max": 1.0
+  },
+
+  "_long_sentence_words_help": "Sentences longer than this (in words) are flagged. Default 25.",
+  "long_sentence_words": 25,
+
+  "_wordlist_help": "Extend or trim the banned lists without touching code. *_add appends; *_remove deletes an existing entry. Words are matched case-insensitively on whole-word boundaries.",
+  "hype_add": [],
+  "hype_remove": [],
+  "filler_add": [],
+  "filler_remove": [],
+  "tics_add": [],
+  "tics_remove": [],
+
+  "_swap_help": "plain_swaps_add / redundant_add map a term to its preferred replacement, shown in the flagged output.",
+  "plain_swaps_add": {},
+  "plain_swaps_remove": [],
+  "redundant_add": {},
+  "redundant_remove": []
+}

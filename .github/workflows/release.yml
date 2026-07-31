@@ -1,0 +1,57 @@
+name: release
+
+# Builds a downloadable strategy-language-<version>.zip and publishes it:
+#   - push a tag like v1.0.0  -> zip is attached to a GitHub Release
+#   - "Run workflow" manually -> zip is uploaded as a workflow artifact
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to create a Release and upload the asset
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run tests before packaging
+        run: python -m unittest discover -s tests -v
+
+      - name: Determine version
+        id: version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "value=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=dev-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build downloadable package
+        run: |
+          VERSION="${{ steps.version.outputs.value }}"
+          mkdir -p dist stage/strategy-language
+          rsync -a \
+            --exclude='.git' \
+            --exclude='dist' \
+            --exclude='stage' \
+            --exclude='__pycache__' \
+            ./ stage/strategy-language/
+          ( cd stage && zip -r "../dist/strategy-language-${VERSION}.zip" strategy-language )
+          ls -l dist
+
+      - name: Upload package as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: strategy-language-${{ steps.version.outputs.value }}
+          path: dist/*.zip
+
+      - name: Attach package to GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true

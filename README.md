@@ -135,7 +135,7 @@ Thresholds and banned-word lists are data, not code. Edit `config/strategy_langu
 | Policy register | `shall` usage, must/should/may mix |
 | Misc | em-dash and exclamation density, single-use acronyms |
 
-The tokeniser is structure-aware: list items, headings, and table rows are separated from surrounding prose, and hard-wrapped lines are rejoined, so a paragraph followed by a bullet list is not miscounted as one long run-on sentence.
+The tokeniser is structure-aware. List items, headings and blockquotes are separated from surrounding prose, and hard-wrapped lines are rejoined, so a paragraph followed by a bullet list is not miscounted as one long run-on sentence. A table row is split per cell rather than read as one sentence, and its `| --- |` separator is dropped. Fenced code blocks are skipped, as is an indented block that starts at a paragraph boundary. Sentence splitting also allows for emphasis and closing punctuation between the full stop and the space, so a bold lead-in — `**...the decision.** We tested...` — does not fuse two sentences into one.
 
 ## Caveats
 

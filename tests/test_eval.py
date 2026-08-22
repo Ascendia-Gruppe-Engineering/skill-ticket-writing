@@ -74,6 +74,72 @@ class Tokeniser(unittest.TestCase):
         longest = max(len(self.m.words_of(s)) for s in segs)
         self.assertLess(longest, 25, "no unit should absorb the whole list")
 
+    def test_bold_lead_in_does_not_fuse_sentences(self):
+        """A markdown bold clause ending a sentence must not swallow the next."""
+        text = (
+            "**The fix is one unset, and its size is the decision.** "
+            "We tested eight other variables one at a time."
+        )
+        segs = self.m.split_sentences(text)
+        self.assertEqual(len(segs), 2, f"bold lead-in fused the pair: {segs}")
+        longest = max(len(self.m.words_of(s)) for s in segs)
+        self.assertLess(longest, 15, "neither half should carry the other's words")
+
+    def test_emphasis_variants_split(self):
+        for closer in ("**", "*", "_", "`", '"', ")"):
+            with self.subTest(closer=closer):
+                text = f"One sentence ends here.{closer} Another begins here."
+                self.assertEqual(len(self.m.split_sentences(text)), 2)
+
+    def test_table_row_is_split_per_cell(self):
+        text = "| the state bucket reports no versioning status at all | preflight check 4 | it fails closed |"
+        segs = self.m.split_sentences(text)
+        self.assertGreaterEqual(len(segs), 3, f"cells must be separate units: {segs}")
+        longest = max(len(self.m.words_of(s)) for s in segs)
+        self.assertLess(longest, 12, "no cell should absorb the whole row")
+
+    def test_table_separator_row_is_dropped(self):
+        segs = self.m.split_sentences("| a | b |\n| --- | --- |\n| c | d |")
+        self.assertNotIn("---", " ".join(segs))
+        self.assertEqual(sorted(segs), ["a", "b", "c", "d"])
+
+    def test_fenced_code_is_skipped(self):
+        text = (
+            "Prose before the block.\n"
+            "\n"
+            "```python\n"
+            "def f(a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u):\n"
+            "    return a\n"
+            "```\n"
+            "\n"
+            "Prose after the block.\n"
+        )
+        segs = self.m.split_sentences(text)
+        self.assertEqual(segs, ["Prose before the block.", "Prose after the block."])
+
+    def test_tilde_fence_is_skipped(self):
+        text = "Before.\n\n~~~\nnot prose at all here\n~~~\n\nAfter.\n"
+        self.assertEqual(self.m.split_sentences(text), ["Before.", "After."])
+
+    def test_indented_code_at_paragraph_boundary_is_skipped(self):
+        text = (
+            "The command is:\n"
+            "\n"
+            "    mock_provider \"hcloud\" { defaults = { id = \"4242\" } }\n"
+            "\n"
+            "That block is not a sentence.\n"
+        )
+        segs = self.m.split_sentences(text)
+        self.assertEqual(segs, ["The command is:", "That block is not a sentence."])
+
+    def test_indented_continuation_is_still_prose(self):
+        """Guard the fix above: wrapped prose must not be mistaken for code."""
+        text = "A sentence that wraps across\n    two lines with an indent."
+        self.assertEqual(
+            self.m.split_sentences(text),
+            ["A sentence that wraps across two lines with an indent."],
+        )
+
     def test_hard_wrapped_prose_joined(self):
         # A single sentence hard-wrapped across lines is one unit, not three.
         text = "The board approved the budget\nafter a short discussion\nin March."

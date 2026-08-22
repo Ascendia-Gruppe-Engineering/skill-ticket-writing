@@ -220,11 +220,30 @@ def load_config(path=None):
 # ----------------------------------------------------------------------------
 
 # Lines that are structural, not prose sentences: markdown/plain list items,
-# numbered items, headings, blockquotes, and table rows. These usually have no
-# terminal punctuation, so treating them as prose would glue a whole list onto
-# the paragraph above it and report one giant run-on "sentence".
-LIST_MARKER = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+|#{1,6}\s+|>\s+|\|)")
-_SENT_SPLIT = r"(?<=[.!?])\s+(?=[\"'(\[]?[A-Z0-9])"
+# numbered items, headings and blockquotes. These usually have no terminal
+# punctuation, so treating them as prose would glue a whole list onto the
+# paragraph above it and report one giant run-on "sentence".
+LIST_MARKER = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+|#{1,6}\s+|>\s+)")
+
+# A table row is structural too, but each cell is its own scrap of prose. A row
+# read as one unit reports a 30-word "sentence" that nobody wrote.
+TABLE_ROW = re.compile(r"^\s*\|")
+TABLE_SEPARATOR = re.compile(r"^\s*\|[\s:|+-]*\|?\s*$")
+
+# Fenced code carries no prose at all.
+CODE_FENCE = re.compile(r"^\s*(?:```|~~~)")
+INDENTED_CODE = re.compile(r"^ {4,}\S")
+
+# Emphasis and closing punctuation may sit between the full stop and the space:
+#
+#     ...and its size is the decision.** We tested eight other variables...
+#
+# Without allowing for them the lookbehind sees `*`, declines to split, and
+# fuses two ordinary sentences into one long one. Markdown that leads a
+# paragraph with a bold clause trips this on almost every paragraph.
+_CLOSERS = r"[*_`\"')\]]*"
+_OPENERS = r"[\"'(\[*_`]*"
+_SENT_SPLIT = rf"(?<=[.!?]){_CLOSERS}\s+(?={_OPENERS}[A-Z0-9])"
 
 
 def _split_prose(chunk):
@@ -239,8 +258,14 @@ def split_sentences(text):
     paragraphs are not over-split, then divided on sentence-ending punctuation.
     Each list item is its own unit even without a full stop, which stops a
     bulleted list from being counted as one long, passive sentence.
+
+    Code carries no prose, so fenced blocks are skipped outright and so is an
+    indented block that starts at a paragraph boundary. A table row is split
+    per cell rather than read as one long sentence, and its `| --- |` separator
+    is dropped.
     """
     segments, buffer = [], []
+    in_fence = False
 
     def flush():
         if buffer:
@@ -249,12 +274,34 @@ def split_sentences(text):
 
     for raw in text.splitlines():
         line = raw.strip()
+
+        if CODE_FENCE.match(raw):
+            flush()
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+
         if not line:
             flush()
             continue
+
+        # An indented block only reads as code at a paragraph boundary. Inside
+        # a wrapped paragraph the same indentation is continuation prose.
+        if INDENTED_CODE.match(raw) and not buffer:
+            continue
+
+        if TABLE_ROW.match(raw):
+            flush()
+            if TABLE_SEPARATOR.match(raw):
+                continue
+            for cell in line.strip("|").split("|"):
+                segments.extend(_split_prose(cell))
+            continue
+
         if LIST_MARKER.match(raw):
             flush()
-            content = LIST_MARKER.sub("", raw, count=1).strip(" |")
+            content = LIST_MARKER.sub("", raw, count=1).strip()
             segments.extend(_split_prose(content))
         else:
             buffer.append(line)

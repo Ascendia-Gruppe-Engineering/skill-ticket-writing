@@ -1,0 +1,3 @@
+Streamline the support workflow
+
+At this point in time, in order to find a tracking number, support agents have to open each order. It is worth noting that a seamless experience would empower agents to see the tracking number right in the orders list. If the order has no tracking number yet, the column shall say “Pending”.

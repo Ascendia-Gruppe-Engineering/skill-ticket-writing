@@ -1,0 +1,10 @@
+Show tracking numbers in the orders list
+
+Problem
+
+Support agents have to open each order to find its tracking number.
+
+Definition of done
+
+- If an order has a tracking number, the list shows the same number as the order details.
+- If an order has no tracking number, the list shows "Pending" in the tracking number column.

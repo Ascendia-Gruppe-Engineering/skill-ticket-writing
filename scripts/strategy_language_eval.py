@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
 strategy_language_eval.py — deterministic statistical evaluator for the
-"strategy-language" skill.
+"ticket-writing" skill.
 
 Scores a piece of prose against the plain-language and neutral-tone rules in
-the strategy-language skill (ISO 24495-1, Federal Plain Language Guidelines,
+the ticket-writing skill (ISO 24495-1, Federal Plain Language Guidelines,
 GOV.UK, EC "How to Write Clearly"). Fully deterministic: the same text always
 yields the same scorecard.
 
@@ -24,12 +24,12 @@ OPTIONAL (turned on with flags, better accuracy):
   --proselint   also run the `proselint` CLI and fold in its findings
 
 USAGE:
-  python strategy_language_eval.py mydoc.txt
-  python strategy_language_eval.py mydoc.txt --nlp --textstat
-  cat mydoc.txt | python strategy_language_eval.py -
-  python strategy_language_eval.py mydoc.txt --json > report.json
+  python strategy_language_eval.py issue.txt
+  python strategy_language_eval.py issue.txt --nlp --textstat
+  cat issue.txt | python strategy_language_eval.py -
+  python strategy_language_eval.py issue.txt --json > report.json
 
-Exit code is 0 if the document meets every threshold, 1 otherwise (useful in CI).
+Exit code is 0 if the text meets every threshold, 1 otherwise (useful in CI).
 """
 
 import argparse
@@ -45,7 +45,7 @@ from collections import Counter
 DEFAULT_CONFIG_NAME = "strategy_language.config.json"
 
 # ----------------------------------------------------------------------------
-# Rule data — kept identical in spirit to the strategy-language skill (Part 4).
+# Rule data — kept identical in spirit to the ticket-writing skill.
 # ----------------------------------------------------------------------------
 
 HYPE = [
@@ -139,7 +139,7 @@ IRREGULAR_PP = {
     "made", "done", "given", "taken", "seen", "shown", "written", "held",
     "built", "sent", "kept", "found", "brought", "chosen", "driven", "known",
     "drawn", "set", "put", "read", "led", "met", "paid", "left", "told",
-    "understood", "approved",  # approved is regular but common in policy
+    "understood", "approved",
 }
 
 # Default pass/fail thresholds (guidance, not law — tune for your audience).
@@ -629,7 +629,7 @@ def render_text(r):
     s, rd, c = r["summary"], r["readability"], r["counts"]
     out = []
     out.append("=" * 68)
-    out.append("STRATEGY-LANGUAGE EVALUATION  —  %s" % ("PASS" if r["passed"] else "NEEDS WORK"))
+    out.append("TICKET LANGUAGE CHECK  —  %s" % ("PASS" if r["passed"] else "NEEDS WORK"))
     out.append("=" * 68)
 
     out.append("\nREADABILITY (%s)" % rd["source"])
@@ -710,7 +710,7 @@ def render_text(r):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Deterministic plain-language evaluator for strategy/policy prose.")
+    ap = argparse.ArgumentParser(description="Deterministic plain-language evaluator for GitHub issues and Jira tickets.")
     ap.add_argument("path", help="text file to evaluate, or '-' for stdin")
     ap.add_argument("--textstat", action="store_true", help="use textstat library for readability if installed")
     ap.add_argument("--nlp", action="store_true", help="use spaCy for accurate passive-voice detection if installed")

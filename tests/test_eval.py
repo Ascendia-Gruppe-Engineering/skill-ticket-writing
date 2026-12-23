@@ -1,4 +1,4 @@
-"""Tests for the strategy-language deterministic evaluator.
+"""Tests for the ticket language checker.
 
 Run from the repo root with:  python -m unittest discover -s tests -v
 """
@@ -30,13 +30,18 @@ class SampleFixtures(unittest.TestCase):
     def setUp(self):
         self.m = load_module()
 
-    def test_before_fails(self):
-        r = self.m.evaluate(read("sample_before.txt"))
-        self.assertFalse(r["passed"], "rule-breaking sample should FAIL")
+    def test_rough_drafts_flag_wording(self):
+        for name in ("sample_before.txt", "jira_before.txt"):
+            with self.subTest(name=name):
+                report = self.m.evaluate(read(name))
+                self.assertFalse(report["passed"])
+                self.assertIn("seamless", report["details"]["hype"])
+                self.assertFalse(report["checks"]["no 'shall'"])
 
-    def test_after_passes(self):
-        r = self.m.evaluate(read("sample_after.txt"))
-        self.assertTrue(r["passed"], "clean sample should PASS")
+    def test_rewrites_pass(self):
+        for name in ("sample_after.txt", "jira_after.txt"):
+            with self.subTest(name=name):
+                self.assertTrue(self.m.evaluate(read(name))["passed"])
 
 
 class BannedWords(unittest.TestCase):
@@ -61,18 +66,15 @@ class Tokeniser(unittest.TestCase):
     def setUp(self):
         self.m = load_module()
 
-    def test_bullet_list_not_one_giant_sentence(self):
-        text = (
-            "The strategy sets three priorities for the year.\n\n"
-            "- Reduce onboarding time from ten days to three by automating setup.\n"
-            "- Move the reporting pipeline to the shared platform.\n"
-            "- Retire the legacy export job once the new pipeline is verified.\n\n"
-            "Each priority has a named owner."
-        )
-        segs = self.m.split_sentences(text)
-        self.assertGreaterEqual(len(segs), 5, "list items must be separate units")
-        longest = max(len(self.m.words_of(s)) for s in segs)
-        self.assertLess(longest, 25, "no unit should absorb the whole list")
+    def test_each_acceptance_criterion_counts_as_a_sentence(self):
+        for bullet in ("- ", "- [ ] "):
+            with self.subTest(bullet=bullet):
+                text = (
+                    f"{bullet}The filter stays on Paid\n"
+                    f"{bullet}The list shows only paid invoices"
+                )
+                report = self.m.evaluate(text)
+                self.assertEqual(report["summary"]["sentences"], 2)
 
     def test_bold_lead_in_does_not_fuse_sentences(self):
         """A markdown bold clause ending a sentence must not swallow the next."""

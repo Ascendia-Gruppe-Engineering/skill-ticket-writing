@@ -1,7 +1,0 @@
-The data strategy gives teams shared tooling. In the pilot it cut release time from five days to two.
-
-Vendors must provide documentation. The operations team reviews each vendor every quarter to check compliance with this policy. The board approved the policy in March.
-
-Before deploying to production, complete a risk assessment. The sponsor signs it off, the security team reviews it, and the team checks it against the risk register.
-
-The team tracks one key performance indicator (KPI): median release time. After rollout, it assesses the results and decides whether to expand the change.

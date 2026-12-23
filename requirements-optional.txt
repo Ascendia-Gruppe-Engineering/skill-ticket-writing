@@ -1,8 +1,1 @@
-# The evaluator's core needs nothing beyond the Python standard library.
-# These are OPTIONAL accuracy upgrades, each enabled by a matching flag.
-# The script auto-detects them and falls back silently if they are absent.
-
-textstat>=0.7        # --textstat : readability formulas
-spacy>=3.5           # --nlp      : accurate passive-voice detection
-                     #             also run: python -m spacy download en_core_web_sm
-proselint>=0.13      # --proselint: extra prose-linter findings
+plugin/skills/ticket-writing/requirements-optional.txt

@@ -33,15 +33,9 @@ jobs:
       - name: Build downloadable package
         run: |
           VERSION="${{ steps.version.outputs.value }}"
-          mkdir -p dist stage/ticket-writing
-          rsync -a \
-            --exclude='.git' \
-            --exclude='dist' \
-            --exclude='stage' \
-            --exclude='__pycache__' \
-            ./ stage/ticket-writing/
-          ( cd stage && zip -r "../dist/ticket-writing-${VERSION}.zip" ticket-writing )
-          ls -l dist
+          mkdir -p dist
+          git archive --format=zip --output="dist/ticket-writing-${VERSION}.zip" \
+            HEAD:plugin/skills ticket-writing
 
       - name: Upload package as a workflow artifact
         uses: actions/upload-artifact@v4

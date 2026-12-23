@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ticket-writing",
+  "version": "1.0.0",
+  "description": "Draft and review GitHub issues and Jira tickets with a clear problem and a verifiable definition of done.",
+  "author": {
+    "name": "Felix Kakrow"
+  },
+  "repository": "https://github.com/FelixKakrow-At-Ascendia/skill-ticket-writing",
+  "license": "MIT"
+}

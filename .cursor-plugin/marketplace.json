@@ -1,0 +1,13 @@
+{
+  "name": "skill-ticket-writing",
+  "owner": {
+    "name": "Felix Kakrow"
+  },
+  "plugins": [
+    {
+      "name": "ticket-writing",
+      "source": "plugin",
+      "description": "Draft and review short issues with a clear problem and a verifiable definition of done."
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import os
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.join(os.path.dirname(HERE), "plugin", "skills", "ticket-writing")
 SCRIPT = os.path.join(ROOT, "scripts", "strategy_language_eval.py")
 SAMPLES = os.path.join(ROOT, "samples")
 

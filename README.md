@@ -1,8 +1,70 @@
 # Ticket writing
 
 Turn notes into a GitHub issue or Jira ticket that describes one problem and
-how to verify the result. The [skill](SKILL.md) also reviews existing tickets
+how to verify the result. The [skill](plugin/skills/ticket-writing/SKILL.md) also reviews existing tickets
 for missing information, vague acceptance criteria, and unnecessary detail.
+
+## Install
+
+Choose one method for your agent. All of them use the same
+[ticket-writing skill](plugin/skills/ticket-writing/).
+
+### Claude Code
+
+```sh
+claude plugin install ticket-writing --marketplace FelixKakrow-At-Ascendia/skill-ticket-writing
+```
+
+### Codex
+
+```sh
+codex plugin marketplace add FelixKakrow-At-Ascendia/skill-ticket-writing
+codex plugin add ticket-writing@skill-ticket-writing
+```
+
+### Cursor
+
+To import the marketplace from GitHub, use the repository URL
+`https://github.com/FelixKakrow-At-Ascendia/skill-ticket-writing`.
+Select **ticket-writing** to install it.
+
+To install just the skill in one project, run this from the project root.
+
+```sh
+npx skills add https://github.com/FelixKakrow-At-Ascendia/skill-ticket-writing/tree/main/plugin/skills/ticket-writing -a cursor
+```
+
+### OpenCode
+
+Add the catalog URL to the `skills` array in `opencode.json`. Keep any
+existing entries.
+
+```json
+{
+  "skills": [
+    "https://raw.githubusercontent.com/FelixKakrow-At-Ascendia/skill-ticket-writing/main/plugin/skills/"
+  ]
+}
+```
+
+### GitHub Copilot CLI
+
+```sh
+copilot plugin marketplace add FelixKakrow-At-Ascendia/skill-ticket-writing
+copilot plugin install ticket-writing@skill-ticket-writing
+```
+
+### Gemini CLI
+
+```sh
+gemini skills install https://github.com/FelixKakrow-At-Ascendia/skill-ticket-writing.git --path plugin/skills/ticket-writing
+```
+
+### Manual install
+
+Copy [ticket-writing](plugin/skills/ticket-writing/) into your agent's skills
+directory, or unpack the `ticket-writing` folder from a release ZIP there.
+Keep the samples and checker alongside `SKILL.md`.
 
 ## Example
 
@@ -29,16 +91,12 @@ omits the separate dashboard request.
 
 Compare the drafts and finished tickets for each tracker.
 
-- **GitHub bug** · [Original report](samples/sample_before.txt) and
-  [issue with reproduction steps and a checklist](samples/sample_after.txt)
-- **Jira feature** · [Original request](samples/jira_before.txt) and
-  [ticket with a check for missing tracking numbers](samples/jira_after.txt)
+- **GitHub bug** · [Original report](plugin/skills/ticket-writing/samples/sample_before.txt) and
+  [issue with reproduction steps and a checklist](plugin/skills/ticket-writing/samples/sample_after.txt)
+- **Jira feature** · [Original request](plugin/skills/ticket-writing/samples/jira_before.txt) and
+  [ticket with a check for missing tracking numbers](plugin/skills/ticket-writing/samples/jira_after.txt)
 
 ## Use the skill
-
-Copy this repository into your agent's skills directory as `ticket-writing`,
-or unpack the `ticket-writing` folder from a release archive there.
-You can also paste [SKILL.md](SKILL.md) into a model's instructions.
 
 Try one of these prompts with your notes or an existing issue.
 
@@ -55,7 +113,7 @@ checks. If a missing decision affects the checks, the skill asks about it.
 The bundled Python checker flags long sentences, passive voice, hype,
 filler, and wordy phrases in English. It runs with Python 3.8 or later
 and the standard library. The script and configuration keep their original
-filenames for compatibility.
+filenames for compatibility. Run these commands from the skill directory.
 
 ```sh
 python3 scripts/strategy_language_eval.py samples/sample_after.txt
@@ -68,12 +126,12 @@ means at least one check failed. On a short issue, a single sentence can
 change the score substantially. Review flagged wording in context and check
 the definition of done separately.
 
-Use [the configuration file](config/strategy_language.config.json) to adjust
+Use [the configuration file](plugin/skills/ticket-writing/config/strategy_language.config.json) to adjust
 thresholds or word lists. Pass it with `--config` or put a copy named
 `strategy_language.config.json` in the working directory for automatic loading.
 
 For optional readability, grammar, and style checks, install
-[the extra packages](requirements-optional.txt) and use `--textstat`,
+[the extra packages](plugin/skills/ticket-writing/requirements-optional.txt) and use `--textstat`,
 `--nlp`, or `--proselint`. The spaCy check also needs
 `python3 -m spacy download en_core_web_sm`.
 
@@ -81,6 +139,11 @@ For optional readability, grammar, and style checks, install
 
 Run `python3 -m unittest discover -s tests -v` from the repository root.
 Both rough drafts should fail the language check and both rewrites should pass.
+
+Edit the skill in [plugin/skills/ticket-writing](plugin/skills/ticket-writing/).
+When you change the skill, update the version in the [plugin manifest](plugin/plugin.json),
+[Cursor manifest](plugin/.cursor-plugin/plugin.json), and [OpenCode catalog](plugin/skills/index.json).
+List any new skill files in the catalog so OpenCode downloads them.
 
 The [release workflow](.github/workflows/release.yml) packages the skill as
 `ticket-writing-<version>.zip`. Manual runs upload an artifact. Version tags

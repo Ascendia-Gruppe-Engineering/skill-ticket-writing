@@ -1,0 +1,19 @@
+{
+  "skills": [
+    {
+      "name": "ticket-writing",
+      "version": "1.0.0",
+      "files": [
+        "SKILL.md",
+        "LICENSE",
+        "config/strategy_language.config.json",
+        "requirements-optional.txt",
+        "samples/jira_after.txt",
+        "samples/jira_before.txt",
+        "samples/sample_after.txt",
+        "samples/sample_before.txt",
+        "scripts/strategy_language_eval.py"
+      ]
+    }
+  ]
+}

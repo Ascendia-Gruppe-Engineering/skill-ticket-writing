@@ -12,7 +12,7 @@ Choose one method for your agent. All of them use the same
 ### Claude Code
 
 ```sh
-claude plugin install ticket-writing --marketplace FelixKakrow-At-Ascendia/skill-ticket-writing
+claude plugin install ticket-writing --marketplace https://github.com/FelixKakrow-At-Ascendia/skill-ticket-writing.git
 ```
 
 ### Codex

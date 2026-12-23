@@ -12,26 +12,26 @@ Choose one method for your agent. All of them use the same
 ### Claude Code
 
 ```sh
-claude plugin install ticket-writing --marketplace https://github.com/FelixKakrow-At-Ascendia/skill-ticket-writing.git
+claude plugin install ticket-writing --marketplace https://github.com/Ascendia-Gruppe-Engineering/skill-ticket-writing.git
 ```
 
 ### Codex
 
 ```sh
-codex plugin marketplace add FelixKakrow-At-Ascendia/skill-ticket-writing
+codex plugin marketplace add Ascendia-Gruppe-Engineering/skill-ticket-writing
 codex plugin add ticket-writing@skill-ticket-writing
 ```
 
 ### Cursor
 
 To import the marketplace from GitHub, use the repository URL
-`https://github.com/FelixKakrow-At-Ascendia/skill-ticket-writing`.
+`https://github.com/Ascendia-Gruppe-Engineering/skill-ticket-writing`.
 Select **ticket-writing** to install it.
 
 To install just the skill in one project, run this from the project root.
 
 ```sh
-npx skills add https://github.com/FelixKakrow-At-Ascendia/skill-ticket-writing/tree/main/plugin/skills/ticket-writing -a cursor
+npx skills add https://github.com/Ascendia-Gruppe-Engineering/skill-ticket-writing/tree/main/plugin/skills/ticket-writing -a cursor
 ```
 
 ### OpenCode
@@ -42,7 +42,7 @@ existing entries.
 ```json
 {
   "skills": [
-    "https://raw.githubusercontent.com/FelixKakrow-At-Ascendia/skill-ticket-writing/main/plugin/skills/"
+    "https://raw.githubusercontent.com/Ascendia-Gruppe-Engineering/skill-ticket-writing/main/plugin/skills/"
   ]
 }
 ```
@@ -50,14 +50,14 @@ existing entries.
 ### GitHub Copilot CLI
 
 ```sh
-copilot plugin marketplace add FelixKakrow-At-Ascendia/skill-ticket-writing
+copilot plugin marketplace add Ascendia-Gruppe-Engineering/skill-ticket-writing
 copilot plugin install ticket-writing@skill-ticket-writing
 ```
 
 ### Gemini CLI
 
 ```sh
-gemini skills install https://github.com/FelixKakrow-At-Ascendia/skill-ticket-writing.git --path plugin/skills/ticket-writing
+gemini skills install https://github.com/Ascendia-Gruppe-Engineering/skill-ticket-writing.git --path plugin/skills/ticket-writing
 ```
 
 ### Manual install
